@@ -272,7 +272,7 @@ describe("Mocha", function () {
         });
 
         describe("when the reporter throws upon load", function () {
-          it('should throw "invalid reporter" exception', function () {
+          it("should propagate the original exception", function () {
             expect(
               function () {
                 mocha.reporter(
@@ -281,7 +281,9 @@ describe("Mocha", function () {
               },
               "to throw",
               {
-                code: "ERR_MOCHA_INVALID_REPORTER",
+                name: "Error",
+                message: "bad weirdness in this one",
+                code: undefined,
               },
             );
           });
@@ -296,7 +298,7 @@ describe("Mocha", function () {
         });
 
         describe("when the reporter throws upon load", function () {
-          it('should throw "invalid reporter" exception', function () {
+          it("should propagate the original exception", function () {
             expect(
               function () {
                 mocha.reporter(
@@ -305,7 +307,9 @@ describe("Mocha", function () {
               },
               "to throw",
               {
-                code: "ERR_MOCHA_INVALID_REPORTER",
+                name: "Error",
+                message: "bad weirdness in this one",
+                code: undefined,
               },
             );
           });

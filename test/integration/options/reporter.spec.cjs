@@ -27,4 +27,26 @@ describe("--reporter", function () {
       "inherit",
     );
   });
+
+  it("should report the original error when a reporter dependency is missing", function (done) {
+    runMocha(
+      "passing.fixture.cjs",
+      [
+        "--reporter",
+        require.resolve("../../node-unit/cli/fixtures/bad-require.fixture.cjs"),
+      ],
+      function (err, res) {
+        if (err) {
+          return done(err);
+        }
+        expect(res, "to have failed");
+        expect(res.output, "to contain", "ERROR:");
+        expect(res.output, "to contain", "Cannot find module 'fake'");
+        expect(res.output, "to contain", "bad-require.fixture.cjs");
+        expect(res.output, "not to contain", "Could not load reporter");
+        done();
+      },
+      "pipe",
+    );
+  });
 });

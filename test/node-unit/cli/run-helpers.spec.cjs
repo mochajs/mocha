@@ -72,7 +72,7 @@ describe("helpers", function () {
     });
 
     describe("when a plugin throws an exception upon load", function () {
-      it("should fail and report the original error", function () {
+      it("should propagate the original error", function () {
         expect(
           () =>
             validateLegacyPlugin(
@@ -82,11 +82,15 @@ describe("helpers", function () {
               "reporter",
             ),
           "to throw",
-          { message: /wonky/, code: "ERR_MOCHA_INVALID_REPORTER" },
+          {
+            name: "Error",
+            message: "this module is wonky",
+            code: undefined,
+          },
         );
       });
 
-      it('should fail and report the original "MODULE_NOT_FOUND" error.message', function () {
+      it('should propagate the original "MODULE_NOT_FOUND" error', function () {
         expect(
           () =>
             validateLegacyPlugin(
@@ -97,8 +101,8 @@ describe("helpers", function () {
             ),
           "to throw",
           {
-            message: /Error: Cannot find module 'fake'/,
-            code: "ERR_MOCHA_INVALID_REPORTER",
+            message: /Cannot find module 'fake'/,
+            code: "MODULE_NOT_FOUND",
           },
         );
       });
