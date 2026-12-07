@@ -128,6 +128,61 @@ describe("--parallel", function () {
     });
   });
 
+  describe("when workers fail to start", function () {
+    it("should fail with a summary instead of exiting 0 without one", async function () {
+      // the fixture makes every worker crash while starting; with more
+      // test files than --jobs, the file still queued must not be lost
+      const crashFixture = resolveFixturePath(
+        "options/parallel/worker-startup-crash.fixture.cjs",
+      );
+      // Pass the preload through the child env, not the parent process:
+      // setting and deleting process.env.NODE_OPTIONS here used to drop
+      // flags the test runner inherited, and the unquoted path broke
+      // when the checkout path contains spaces. Keep any inherited
+      // NODE_OPTIONS.
+      const nodeOptions = [
+        process.env.NODE_OPTIONS,
+        `--require "${crashFixture}"`,
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const result = await invokeMochaAsync(
+        [
+          "--parallel",
+          "--jobs",
+          "2",
+          resolveFixturePath("options/parallel/test-a.fixture.js"),
+          resolveFixturePath("options/parallel/test-b.fixture.js"),
+          resolveFixturePath("options/parallel/test-c.fixture.js"),
+        ],
+        {
+          stdio: ["inherit", "pipe", "pipe"],
+          env: { ...process.env, NODE_OPTIONS: nodeOptions },
+        },
+      )[1];
+      // Exit code 3: one failed file per spec file. The summary prints
+      // "1 failing" for the single uncaught-error failure it counts, so
+      // the exit code is the exact check, not just greater than 0.
+      expect(result.code, "to be", 3);
+      expect(result.output, "to contain", "failing");
+      // All three files are accounted for: the summary lists three
+      // uncaught errors. The worker crash itself is visible in the
+      // workers' own stderr, and the first entry shows the worker
+      // termination in full.
+      expect(
+        result.output,
+        "to contain",
+        "3) Uncaught error outside test suite",
+      );
+      expect(result.output, "to contain", "worker failed to start");
+      expect(
+        result.output,
+        "to contain",
+        "Workerpool Worker terminated Unexpectedly",
+      );
+    });
+  });
+
   describe("when used with CJS tests", function () {
     it("should have the same result as with --no-parallel", async function () {
       const expected = await runMochaAsync(

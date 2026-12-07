@@ -5,6 +5,12 @@
   "astro": {
     "config": "astro.config.ts",
   },
+  "ignoreDependencies": [
+    // Pinned as a direct dependency in #6452 to fix the site deploy.
+    // Starlight and Astro resolve it transitively, so no docs source
+    // imports it directly and Knip reports it as unused.
+    "satteri",
+  ],
   "rules": {
     "exports": "off",
   },
