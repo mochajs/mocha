@@ -74,6 +74,31 @@ describe("retries", function () {
     });
   });
 
+  it("should wait before each retry", function (done) {
+    runJSON("retries/wait.fixture.cjs", args, function (err, res) {
+      if (err) {
+        return done(err);
+      }
+      expect(res, "to have passed")
+        .and("to have passed test count", 2)
+        .and("to have failed test count", 0);
+      done();
+    });
+  });
+
+  it("should fail on an error thrown while waiting to retry", function (done) {
+    runJSON("retries/wait-uncaught.fixture.cjs", args, function (err, res) {
+      if (err) {
+        return done(err);
+      }
+      expect(res, "to have failed").and(
+        "to have failed with error",
+        "thrown while waiting",
+      );
+      done();
+    });
+  });
+
   it("should let test override", function (done) {
     runJSON("retries/nested.fixture.js", args, function (err, res) {
       if (err) {
