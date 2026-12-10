@@ -686,4 +686,30 @@ describe("Base reporter", function () {
       expect(console.log, "was not called");
     });
   });
+
+  describe("consoleLog", function () {
+    it("should write the formatted line to process.stdout", function () {
+      Base.consoleLog("%s passing (%d)", "two", 2);
+      sinon.restore();
+
+      expect(stdout, "to equal", ["two passing (2)\n"]);
+    });
+
+    it("should write an empty line when called without arguments", function () {
+      Base.consoleLog();
+      sinon.restore();
+
+      expect(stdout, "to equal", ["\n"]);
+    });
+
+    it("should not go through console.log", function () {
+      sinon.stub(console, "log");
+      Base.consoleLog("hello");
+      var consoleLogCalled = console.log.called;
+      sinon.restore();
+
+      expect(consoleLogCalled, "to be false");
+      expect(stdout, "to equal", ["hello\n"]);
+    });
+  });
 });
