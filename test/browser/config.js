@@ -22,4 +22,9 @@ export const suites = [
   { name: "tdd", ui: "tdd", specs: ["/test/interfaces/tdd.spec.js"] },
   { name: "qunit", ui: "qunit", specs: ["/test/interfaces/qunit.spec.js"] },
   { name: "esm", ui: "bdd", modules: ["/test/browser-specific/esm.spec.js"] },
+  {
+    name: "html-reporter",
+    ui: "bdd",
+    specs: ["/test/browser-specific/html-reporter.spec.js"],
+  },
 ];
