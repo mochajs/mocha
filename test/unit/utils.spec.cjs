@@ -368,6 +368,60 @@ describe("lib/utils", function () {
       expect(stringify(travis), "to be", '{\n  "fn": [Circular]\n}');
     });
 
+    it("should handle circular structures with a custom Symbol.toStringTag", function () {
+      var travis = { name: "travis", [Symbol.toStringTag]: "CustomTag" };
+      travis.whoami = travis;
+
+      expect(
+        stringify(travis),
+        "to be",
+        '{\n  "name": "travis"\n  "whoami": [Circular]\n}',
+      );
+      expect(
+        stringify({ travis }),
+        "to be",
+        '{\n  "travis": {\n    "name": "travis"\n    "whoami": [Circular]\n  }\n}',
+      );
+    });
+
+    it("should handle circular structures with Symbol.toStringTag on the prototype", function () {
+      class Travis {
+        get [Symbol.toStringTag]() {
+          return "Travis";
+        }
+      }
+      var travis = new Travis();
+      travis.name = "travis";
+      travis.whoami = travis;
+
+      expect(
+        stringify(travis),
+        "to be",
+        '{\n  "name": "travis"\n  "whoami": [Circular]\n}',
+      );
+    });
+
+    it("should not trust Symbol.toStringTag claiming a built-in type", function () {
+      ["Array", "Date", "Map", "String"].forEach(function (tag) {
+        var travis = { name: "travis", [Symbol.toStringTag]: tag };
+        travis.whoami = travis;
+
+        expect(
+          stringify(travis),
+          "to be",
+          '{\n  "name": "travis"\n  "whoami": [Circular]\n}',
+        );
+      });
+    });
+
+    it("should handle circular own properties on a Map", function () {
+      var travis = new Map();
+      travis.whoami = travis;
+
+      expect(stringify(travis), "to be", '{\n  "whoami": [Circular]\n}');
+      expect(stringify(new Map([["name", "travis"]])), "to be", "{}");
+    });
+
     it("should handle various non-undefined, non-null, non-object, non-array, non-date, and non-function values", function () {
       var regexp = /(?:)/;
       var regExpObj = { regexp };
