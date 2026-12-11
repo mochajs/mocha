@@ -358,6 +358,7 @@ describe("Suite", function () {
         first = new Suite("First suite");
         first.timeout(4002);
         first.slow(200);
+        first.retries(2, { wait: 100 });
         second = new Suite("Second suite");
         first.addSuite(second);
       });
@@ -372,6 +373,11 @@ describe("Suite", function () {
 
       it("copies the slow value", function () {
         expect(second.slow(), "to be", 200);
+      });
+
+      it("copies the retries and retry wait values", function () {
+        expect(second.retries(), "to be", 2);
+        expect(second.retryWait(), "to be", 100);
       });
 
       it("adds the suite to the suites collection", function () {
@@ -391,6 +397,7 @@ describe("Suite", function () {
       beforeEach(function () {
         suite = new Suite("A Suite", new Context());
         suite.timeout(4002);
+        suite.retries(2, { wait: 100 });
         test = new Test("test");
         suite.addTest(test);
       });
@@ -401,6 +408,11 @@ describe("Suite", function () {
 
       it("copies the timeout value", function () {
         expect(test.timeout(), "to be", 4002);
+      });
+
+      it("copies the retries and retry wait values", function () {
+        expect(test.retries(), "to be", 2);
+        expect(test.retryWait(), "to be", 100);
       });
 
       it("adds the test to the tests collection", function () {
