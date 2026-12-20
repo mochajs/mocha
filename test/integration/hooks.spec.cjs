@@ -106,6 +106,20 @@ describe("hooks", function () {
         },
       );
     });
+
+    it("stay in the same turn when --grep skips tests in between", function (done) {
+      runMochaJSON(
+        "hooks/setup-hooks-grep.fixture.cjs",
+        ["--grep", "checked", "--unhandled-rejections=strict"],
+        function (err, res) {
+          if (err) {
+            return done(err);
+          }
+          expect(res, "to have passed").and("to have passed test count", 2);
+          done();
+        },
+      );
+    });
   });
 
   it("do not blow the call stack on big suites without hooks", function (done) {
