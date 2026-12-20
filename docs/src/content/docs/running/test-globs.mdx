@@ -21,7 +21,8 @@ $ mocha "./spec/**/*.js"
 ```
 
 You should _always_ quote your globs in npm scripts.
-If you use quotes, the [`glob`](https://www.npmjs.com/package/glob) module will handle its expansion.
+If you use quotes, Node.js's built-in [`fs.globSync`](https://nodejs.org/api/fs.html#fsglobsyncpattern-options) will handle its expansion.
+Note that `**` doesn't descend into symlinked directories.
 For maximum compatibility, surround the entire expression with double quotes and refrain from `$`, `"`, `^`, and `\` within your expression.
 
 See this [tutorial on using globs](https://gist.github.com/reggi/475793ea1846affbcfe8).

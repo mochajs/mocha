@@ -294,6 +294,24 @@ describe("--watch", function () {
       });
     });
 
+    it("reruns test when file matching --watch-files with a parent directory segment changes", function () {
+      const testFile = path.join(tempDir, "test.js");
+      copyFixture(DEFAULT_FIXTURE, testFile);
+
+      const watchedFile = path.join(tempDir, "lib/dir/file.xyz");
+      touchFile(watchedFile);
+
+      return runMochaWatchJSONAsync(
+        [testFile, "--watch-files", "other/../lib/**/*.xyz"],
+        tempDir,
+        () => {
+          touchFile(watchedFile);
+        },
+      ).then((results) => {
+        expect(results, "to have length", 2);
+      });
+    });
+
     it("reruns test when file matching --watch-files outside the current working directory changes", function () {
       // create a subdirectory to watch as the current working directory
       const tempCwd = path.join(tempDir, "dir");
