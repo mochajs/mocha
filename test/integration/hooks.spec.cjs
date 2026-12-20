@@ -132,4 +132,18 @@ describe("hooks", function () {
       done();
     });
   });
+
+  it("do not blow the call stack when --grep skips most of a big file", function (done) {
+    runMocha(
+      "runner/grep-stack-size.fixture.cjs",
+      args.concat(["--grep", "suite 4999 test 4999$|tests test 9999$"]),
+      function (err, res) {
+        if (err) {
+          return done(err);
+        }
+        expect(res, "to have passed").and("to have passed test count", 2);
+        done();
+      },
+    );
+  });
 });
