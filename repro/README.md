@@ -50,7 +50,39 @@ Below you'll find more details about this folder.
 
 #### Repro logs
 
-(This space intentionally left blank--feel free to put your logs here!)
+[3009: Support setImmediate between hooks on Promises](https://github.com/mochajs/mocha/issues/3009)
+
+"unlike the other hooks, the final beforeEach proceeds immediately to the test, without waiting for the next tick of the event loop."
+
+"I'd expect neither of the examples to generate any unhandled promise rejection warnings, or at least for both examples to result in the same behavior."
+
+"in most situations this issue isn't a problem"
+
+We can still reproduce this on modern Mocha (commit 62d61db6c, 2026-12-20).
+
+```log
+$ npm test
+
+> test
+> mocha; echo Exit code $?; echo Mocha $(mocha --version); echo Node $(node --version)
+
+
+
+  with a before hook
+    ✔ should not log PromiseRejectionHandledWarning
+(node:68198) PromiseRejectionHandledWarning: Promise rejection was handled asynchronously (rejection id: 1)
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+  with a before each hook
+    ✔ should not throw a PromiseRejectionHandledWarning
+
+
+  2 passing (2ms)
+
+Exit code 0
+Mocha 12.0.3
+Node v26.9.0
+```
 
 ### Debug logs
 
