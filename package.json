@@ -54,6 +54,7 @@
     "lint:installed-check": "installed-check --engine-check --ignore-dev",
     "lint:knip": "knip --cache",
     "lint:knip-docs": "cd docs && npm run lint:knip",
+    "lint:overrides": "sh scripts/check-overrides.sh",
     "lint:code": "eslint . --max-warnings 0",
     "prelint": "npm run clean",
     "lint": "run-p --aggregate-output --continue-on-error lint:*",
@@ -177,8 +178,6 @@
     "./lib/cli/index.cjs": false
   },
   "overrides": {
-    "@types/eslint": "^9.6.1",
-    "@types/estree": "^1.0.7",
-    "webdriverio": "^9.0.0"
+    "@types/estree": "^1.0.7"
   }
 }
