@@ -435,7 +435,7 @@ describe("lib/utils", function () {
       expect(
         stringify({ error: actual }),
         "to be",
-        '{\n  "error": {\n    "message": "actual"\n    "code": "E"\n  }\n}',
+        '{\n  "error": {\n    "name": "Error"\n    "message": "actual"\n    "code": "E"\n  }\n}',
       );
       expect(
         stringify({ error: actual }),
@@ -445,7 +445,23 @@ describe("lib/utils", function () {
       expect(
         stringify(actual),
         "to be",
-        '{\n  "message": "actual"\n  "code": "E"\n}',
+        '{\n  "name": "Error"\n  "message": "actual"\n  "code": "E"\n}',
+      );
+    });
+
+    it("should preserve the name of an Error subclass with enumerable fields", function () {
+      var typeError = Object.assign(new TypeError("same"), { code: "E" });
+      var rangeError = Object.assign(new RangeError("same"), { code: "E" });
+
+      expect(
+        stringify({ error: typeError }),
+        "to be",
+        '{\n  "error": {\n    "name": "TypeError"\n    "message": "same"\n    "code": "E"\n  }\n}',
+      );
+      expect(
+        stringify({ error: typeError }),
+        "not to be",
+        stringify({ error: rangeError }),
       );
     });
 
