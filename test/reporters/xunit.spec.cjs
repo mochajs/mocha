@@ -570,7 +570,7 @@ describe("XUnit reporter", function () {
         expectedWrite += str;
       });
 
-      // 3 tests, no failures (i.e. tests that could not run), and 2 errors
+      // One passing test and two failures.
       runner.emit(EVENT_TEST_PASS, generateTest(true));
       runner.emit(EVENT_TEST_END);
       runner.emit(EVENT_TEST_FAIL, generateTest(false), simpleError);
@@ -589,11 +589,11 @@ describe("XUnit reporter", function () {
       expect(expectedNumFail, "to be", numFail);
       expect(expectedNumTests, "to be", numTests);
 
-      // :NOTE: Mocha test "fail" is an XUnit "error"
       var expectedTag =
-        '<testsuite name="Mocha Tests" tests="3" failures="0" errors="2" skipped="0"';
+        '<testsuite name="Mocha Tests" tests="3" failures="2" errors="0" skipped="0"';
 
       expect(expectedWrite, "to contain", expectedTag);
+      expect(expectedWrite.match(/<failure>/g), "to have length", numFail);
       expect(expectedWrite, "to contain", "</testsuite>");
     });
   });
