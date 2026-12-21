@@ -99,6 +99,21 @@ describe("retries", function () {
     });
   });
 
+  it("should not wait when an afterEach hook fails", function (done) {
+    runJSON("retries/wait-hook-failure.fixture.cjs", args, function (err, res) {
+      if (err) {
+        return done(err);
+      }
+      expect(res, "to have failed").and(
+        "to have failed with error",
+        "afterEach failed",
+      );
+      // The fixture's wait is a minute long
+      expect(res.stats.duration, "to be less than", 10000);
+      done();
+    });
+  });
+
   it("should let test override", function (done) {
     runJSON("retries/nested.fixture.js", args, function (err, res) {
       if (err) {
