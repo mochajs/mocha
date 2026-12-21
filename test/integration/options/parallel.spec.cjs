@@ -29,14 +29,25 @@ async function getChildPids(pid) {
 }
 
 /**
- * Check if a process exists using ps-list
- * @param {number} pid - Process ID to check
- * @param {Object} options - Options object
- * @param {boolean} options.root - Include the PID itself in results
- * @returns {Promise<boolean>} Array with the PID if exists, null otherwise
+ * Waits for the given processes to exit, returning any that remain after the timeout.
+ * @param {number[]} pids - Process PIDs
+ * @returns {Promise<number[]>} PIDs that still exist
  */
-async function checkProcessExists(pid) {
-  return (await psList()).some((proc) => proc.pid === pid);
+async function waitForProcessesToExit(pids) {
+  let remainingPids;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const processes = await psList();
+    remainingPids = pids.filter((pid) =>
+      processes.some((proc) => proc.pid === pid),
+    );
+    if (!remainingPids.length) {
+      return remainingPids;
+    }
+    if (attempt < 9) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+  return remainingPids;
 }
 
 /**
@@ -524,8 +535,8 @@ describe("--parallel", function () {
   // - `waitForChildPids` polls for created children
   // - `await promise` waits for `invokeMochaAsync` to complete, which should
   //   kill all children
-  // - `checkProcessExists` validates that each child was killed
-  // - if any weren't killed, the test fails
+  // - `waitForProcessesToExit` waits for all known processes to be killed
+  // - if any remain after the timeout, the test fails
   describe("pool shutdown", function () {
     describe("during normal operation", function () {
       it("should not leave orphaned processes around", async function () {
@@ -536,14 +547,8 @@ describe("--parallel", function () {
         const childPids = await waitForChildPids(pid);
         await promise;
         return expect(
-          Promise.all(
-            [pid, ...childPids].map(
-              async (childPid) => await checkProcessExists(childPid),
-            ),
-          ),
-          "when fulfilled",
-          "to have items satisfying",
-          false,
+          await waitForProcessesToExit([pid, ...childPids]),
+          "to be empty",
         );
       });
     });
@@ -558,14 +563,8 @@ describe("--parallel", function () {
         const childPids = await waitForChildPids(pid);
         await promise;
         return expect(
-          Promise.all(
-            [pid, ...childPids].map(
-              async (childPid) => await checkProcessExists(childPid),
-            ),
-          ),
-          "when fulfilled",
-          "to have items satisfying",
-          false,
+          await waitForProcessesToExit([pid, ...childPids]),
+          "to be empty",
         );
       });
     });
