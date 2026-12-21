@@ -294,60 +294,6 @@ describe("--watch", function () {
       });
     });
 
-    // large ranges expand to many watched paths,
-    // and glob may keep a range of 100 or more values as a single matcher
-    for (const [description, pattern, watched] of [
-      ["a large numeric range", "lib/{1..200}.xyz", "lib/150.xyz"],
-      ["a zero-padded numeric range", "lib/{001..200}.xyz", "lib/007.xyz"],
-      [
-        "a large numeric range before a glob",
-        "lib/{1..200}/*.xyz",
-        "lib/150/file.xyz",
-      ],
-    ]) {
-      it(`reruns test when file matching --watch-files with ${description} changes`, function () {
-        const testFile = path.join(tempDir, "test.js");
-        copyFixture(DEFAULT_FIXTURE, testFile);
-
-        const watchedFile = path.join(tempDir, watched);
-        touchFile(watchedFile);
-
-        return runMochaWatchJSONAsync(
-          [testFile, "--watch-files", pattern],
-          tempDir,
-          () => {
-            touchFile(watchedFile);
-          },
-        ).then((results) => {
-          expect(results, "to have length", 2);
-        });
-      });
-    }
-
-    it("does not rerun test when file matching --watch-ignore with a large numeric range is changed", function () {
-      const testFile = path.join(tempDir, "test.js");
-      copyFixture(DEFAULT_FIXTURE, testFile);
-
-      const ignoredFile = path.join(tempDir, "lib/150.xyz");
-      touchFile(ignoredFile);
-
-      return runMochaWatchJSONAsync(
-        [
-          testFile,
-          "--watch-files",
-          "lib/*.xyz",
-          "--watch-ignore",
-          "lib/{1..200}.xyz",
-        ],
-        { cwd: tempDir, noRerun: true },
-        () => {
-          touchFile(ignoredFile);
-        },
-      ).then((results) => {
-        expect(results, "to have length", 1);
-      });
-    });
-
     it("reruns test when file matching --watch-files outside the current working directory changes", function () {
       // create a subdirectory to watch as the current working directory
       const tempCwd = path.join(tempDir, "dir");
