@@ -4,8 +4,8 @@
     "1": "See README.md for details on this file",
     "dependencies": {
       "mocha-local": "file:..",
-      "mocha-v11": "11.8.0",
-      "mocha-v12": "12.0.1"
+      "mocha-v11": "latest-11",
+      "mocha-v12": "latest"
     },
     "scripts": {
       "test:debug": "npx cross-env DEBUG=mocha:* npm test",
