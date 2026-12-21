@@ -402,16 +402,18 @@ describe("lib/utils", function () {
     });
 
     it("should not trust Symbol.toStringTag claiming a built-in type", function () {
-      ["Array", "Buffer", "Date", "Map", "String"].forEach(function (tag) {
-        var travis = { name: "travis", [Symbol.toStringTag]: tag };
-        travis.whoami = travis;
+      ["Array", "Buffer", "Date", "Map", "String", "URL"].forEach(
+        function (tag) {
+          var travis = { name: "travis", [Symbol.toStringTag]: tag };
+          travis.whoami = travis;
 
-        expect(
-          stringify(travis),
-          "to be",
-          '{\n  "name": "travis"\n  "whoami": [Circular]\n}',
-        );
-      });
+          expect(
+            stringify(travis),
+            "to be",
+            '{\n  "name": "travis"\n  "whoami": [Circular]\n}',
+          );
+        },
+      );
     });
 
     it("should not trust an object created from Buffer.prototype", function () {
@@ -462,6 +464,31 @@ describe("lib/utils", function () {
         stringify({ error: typeError }),
         "not to be",
         stringify({ error: rangeError }),
+      );
+    });
+
+    it("should preserve the href of a URL with enumerable fields", function () {
+      var actual = Object.assign(new URL("https://example.com/actual"), {
+        meta: 1,
+      });
+      var expected = Object.assign(new URL("https://example.com/expected"), {
+        meta: 1,
+      });
+
+      expect(
+        stringify({ url: actual }),
+        "to be",
+        '{\n  "url": {\n    "href": "https://example.com/actual"\n    "meta": 1\n  }\n}',
+      );
+      expect(
+        stringify({ url: actual }),
+        "not to be",
+        stringify({ url: expected }),
+      );
+      expect(
+        stringify(actual),
+        "to be",
+        '{\n  "href": "https://example.com/actual"\n  "meta": 1\n}',
       );
     });
 
