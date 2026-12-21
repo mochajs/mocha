@@ -1,8 +1,7 @@
 "use strict";
 
-// The original #3009 case. Run it with --unhandled-rejections=strict. In the
-// default mode the old behavior only printed a warning and the tests still
-// passed so the test using this fixture wouldnt have caught anything.
+// The original #3009 case. Run it with --unhandled-rejections=strict, since
+// the default mode only prints a warning and the tests still pass.
 
 describe("a promise rejected in a before hook", function () {
   let promise;
