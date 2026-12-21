@@ -1,5 +1,13 @@
 # Changelog
 
+## [11.8.2](https://github.com/mochajs/mocha/compare/v11.8.1...v11.8.2) (2026-12-21)
+
+
+### 🧹 Chores
+
+* **v11.x:** fixup release configuration ([#6518](https://github.com/mochajs/mocha/issues/6518)) ([065e475](https://github.com/mochajs/mocha/commit/065e475072b3175422bd4f55ad3e624d32040b7e))
+* **v11.x:** set publish tag to v11 ([#6516](https://github.com/mochajs/mocha/issues/6516)) ([593e599](https://github.com/mochajs/mocha/commit/593e5992824043b1464eeaa795f951a68680573c))
+
 ## [11.8.1](https://github.com/mochajs/mocha/compare/v11.8.0...v11.8.1) (2026-09-06)
 
 
