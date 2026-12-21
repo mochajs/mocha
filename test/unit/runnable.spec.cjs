@@ -217,6 +217,34 @@ describe("Runnable(title, fn)", function () {
       run.retries(1);
       expect(run.retries(), "to be", 1);
     });
+
+    it("should not wait before a retry by default", function () {
+      var run = new Runnable();
+      run.retries(1);
+      expect(run.retryWait(), "to be", 0);
+    });
+
+    it("should set the wait before each retry", function () {
+      var run = new Runnable();
+      run.retries(1, { wait: 100 });
+      expect(run.retryWait(), "to be", 100);
+    });
+
+    it("should accept a wait with a unit", function () {
+      var run = new Runnable();
+      run.retries(1, { wait: "2s" });
+      expect(run.retryWait(), "to be", 2000);
+    });
+
+    it("should clamp the wait to the timer range", function () {
+      var run = new Runnable();
+      run.retries(1, { wait: -5 });
+      expect(run.retryWait(), "to be", 0);
+      run.retries(1, { wait: Infinity });
+      expect(run.retryWait(), "to be", Math.pow(2, 31) - 1);
+      run.retries(1, { wait: "foo" });
+      expect(run.retryWait(), "to be", 0);
+    });
   });
 
   describe(".run(fn)", function () {
