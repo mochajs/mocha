@@ -177,7 +177,6 @@
     "./lib/cli/index.cjs": false
   },
   "overrides": {
-    "@types/eslint": "^9.6.1",
     "@types/estree": "^1.0.7"
   }
 }
