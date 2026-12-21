@@ -294,6 +294,48 @@ describe("--watch", function () {
       });
     });
 
+    describe("when watching many paths", function () {
+      // chokidar can report "ready" again and again for this many paths,
+      // most of which don't exist
+      const manyWatchFiles = Array.from({ length: 200 }, (_, i) => [
+        "--watch-files",
+        `lib/${i}.xyz`,
+      ]).flat();
+
+      let testFile;
+      let watchedFile;
+
+      beforeEach(function () {
+        testFile = path.join(tempDir, "test.js");
+        copyFixture(DEFAULT_FIXTURE, testFile);
+
+        watchedFile = path.join(tempDir, "lib/150.xyz");
+        touchFile(watchedFile);
+      });
+
+      it("runs tests only once at startup", function () {
+        return runMochaWatchJSONAsync(
+          [testFile, ...manyWatchFiles],
+          { cwd: tempDir, noRerun: true },
+          () => {},
+        ).then((results) => {
+          expect(results, "to have length", 1);
+        });
+      });
+
+      it("reruns test when a watched file changes", function () {
+        return runMochaWatchJSONAsync(
+          [testFile, ...manyWatchFiles],
+          tempDir,
+          () => {
+            touchFile(watchedFile);
+          },
+        ).then((results) => {
+          expect(results, "to have length", 2);
+        });
+      });
+    });
+
     it("reruns test when file matching --watch-files outside the current working directory changes", function () {
       // create a subdirectory to watch as the current working directory
       const tempCwd = path.join(tempDir, "dir");
