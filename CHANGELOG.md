@@ -1,5 +1,79 @@
 # Changelog
 
+## [12.1.0](https://github.com/mochajs/mocha/compare/v12.0.3...v12.1.0) (2026-12-21)
+
+
+### 🌟 Features
+
+* disable timeouts whenever the Node.js inspector is active ([#6397](https://github.com/mochajs/mocha/issues/6397)) ([f57f4b1](https://github.com/mochajs/mocha/commit/f57f4b19b4a451f0b29c10fe721889be012dd35e))
+* expose globalThis.mocha with runner name and version ([#6396](https://github.com/mochajs/mocha/issues/6396)) ([a9fc529](https://github.com/mochajs/mocha/commit/a9fc5296831641fbbcc8862e561e498549d840dc))
+* show a meaningful error when the HTML reporter runs without a DOM ([#6417](https://github.com/mochajs/mocha/issues/6417)) ([275da5b](https://github.com/mochajs/mocha/commit/275da5be1a477a482f974c0970817ca8ac501bdd))
+
+
+### 🩹 Fixes
+
+* **deps:** update dependency starlight-package-managers to ^0.13.0 ([#6375](https://github.com/mochajs/mocha/issues/6375)) ([a4f0121](https://github.com/mochajs/mocha/commit/a4f0121839d6891bd0b1f6312a458a3ae946094d))
+* detect global leaks on every watch rerun ([#6368](https://github.com/mochajs/mocha/issues/6368)) ([79db2ee](https://github.com/mochajs/mocha/commit/79db2ee53b863813b97bf2a74cafa1599115c074))
+* fail when a test file never finishes loading ([#6497](https://github.com/mochajs/mocha/issues/6497)) ([611f78f](https://github.com/mochajs/mocha/commit/611f78fda0454e45ca7f7a88988c9700fcd3fad4))
+* filter Mocha's ESM stack frames on Windows ([#6498](https://github.com/mochajs/mocha/issues/6498)) ([e3522b1](https://github.com/mochajs/mocha/commit/e3522b1c0f427d1c6b11335f5bfe292afef7d3c2))
+* handle lone surrogates in HTML reporter links ([#6508](https://github.com/mochajs/mocha/issues/6508)) ([522287a](https://github.com/mochajs/mocha/commit/522287a2845ee22f8a886c6ce4b94e7437395d71))
+* keep HTML reporter filters current during test runs ([#6456](https://github.com/mochajs/mocha/issues/6456)) ([15fc1ab](https://github.com/mochajs/mocha/commit/15fc1abe7ffcc06776eb1808f8938da56b661ac1))
+* keep the original error as cause when a reporter fails to load ([#6507](https://github.com/mochajs/mocha/issues/6507)) ([ec5f7c6](https://github.com/mochajs/mocha/commit/ec5f7c6067c2e9637c4fe8abab7037e12f55f4da))
+* prefer config file in nearer directory over ancestor config ([#6476](https://github.com/mochajs/mocha/issues/6476)) ([c0f0aec](https://github.com/mochajs/mocha/commit/c0f0aec6ecb94657d536626fb80f357750c7537b))
+* preserve source file on exports-interface suites ([#6371](https://github.com/mochajs/mocha/issues/6371)) ([ee5d128](https://github.com/mochajs/mocha/commit/ee5d12846e3263b64eee6f65222280af54096ae8))
+* report circular objects passed to done() ([#6481](https://github.com/mochajs/mocha/issues/6481)) ([86106a9](https://github.com/mochajs/mocha/commit/86106a91c045e6bc77dcec59202b2bf8d5782c43))
+* show --clear-screen in help command ([#6360](https://github.com/mochajs/mocha/issues/6360)) ([8f286b5](https://github.com/mochajs/mocha/commit/8f286b5c337706389b50b63e9bf57139ef0d3f23))
+* show built-in reporters in --list-reporters ([#6361](https://github.com/mochajs/mocha/issues/6361)) ([202bfe1](https://github.com/mochajs/mocha/commit/202bfe18f1541a1faee95043d8b1f0b919e1a31a))
+* stop masking import() errors for TypeScript files ([#6367](https://github.com/mochajs/mocha/issues/6367)) ([8f525fb](https://github.com/mochajs/mocha/commit/8f525fb5df4dc9127e524edfa48b797388a59585))
+
+
+### 📚 Documentation
+
+* clarify CLI option help and parallel errors ([#6167](https://github.com/mochajs/mocha/issues/6167)) ([6fc8a83](https://github.com/mochajs/mocha/commit/6fc8a8377a514a4f9fb490f5a864d87ac1b786dd))
+* include version in npm badge alt text ([#6403](https://github.com/mochajs/mocha/issues/6403)) ([421b77d](https://github.com/mochajs/mocha/commit/421b77db576df533fedc2f8560257a000eb0ebd6))
+
+
+### 🧹 Chores
+
+* allow maintainers to reopen "spam" PRs ([#6494](https://github.com/mochajs/mocha/issues/6494)) ([93e7234](https://github.com/mochajs/mocha/commit/93e7234e5a9f4223181bbef5385312e848b98f1d))
+* allow new sponsor ([#6509](https://github.com/mochajs/mocha/issues/6509)) ([7ba3304](https://github.com/mochajs/mocha/commit/7ba3304e7cacc9e34ee28e820fc3c9184c630d4f))
+* convert node-flags and run-option-metadata to ESM ([#6447](https://github.com/mochajs/mocha/issues/6447)) ([66800a0](https://github.com/mochajs/mocha/commit/66800a0d0b9f5c95320ad19f9544c524a7671f3f))
+* convert run, run-helpers, and collect-files to ESM ([#6445](https://github.com/mochajs/mocha/issues/6445)) ([27d51f5](https://github.com/mochajs/mocha/commit/27d51f55f6ca61f9d2f58b0b34e44331eef370d8))
+* convert watch-run to ESM ([#6448](https://github.com/mochajs/mocha/issues/6448)) ([128cdde](https://github.com/mochajs/mocha/commit/128cdde0bb7b2ed39e4f99e1fd51b2bb8bd2ca2e))
+* convert worker pool modules to ESM ([#6015](https://github.com/mochajs/mocha/issues/6015)) ([163289d](https://github.com/mochajs/mocha/commit/163289d0b29a109cb813a0e95f8e40cf5f2abf81))
+* **deps:** update dependency @playwright/test to v1.66.0 ([#6425](https://github.com/mochajs/mocha/issues/6425)) ([0e84149](https://github.com/mochajs/mocha/commit/0e8414940eac3087f4b36e8ad61f2cfe0e649742))
+* **deps:** update dependency @rollup/plugin-alias to v6.1.0 ([#6514](https://github.com/mochajs/mocha/issues/6514)) ([e145529](https://github.com/mochajs/mocha/commit/e14552968488206d3d8d7cfeda02e186f478698e))
+* **deps:** update dependency @rollup/plugin-commonjs to v29.1.2 ([#6525](https://github.com/mochajs/mocha/issues/6525)) ([34b02e3](https://github.com/mochajs/mocha/commit/34b02e31e80674bb7e00548a3a40808a498bd7dc))
+* **deps:** update dependency @rollup/plugin-json to v6.2.0 ([#6526](https://github.com/mochajs/mocha/issues/6526)) ([2276e75](https://github.com/mochajs/mocha/commit/2276e75ae24b99718bf0ef639442d705f05cbbb2))
+* **deps:** update dependency chai to v6.3.0 ([#6404](https://github.com/mochajs/mocha/issues/6404)) ([93bef72](https://github.com/mochajs/mocha/commit/93bef727a7a4bcbc9148a996b324e6d9379a4034))
+* **deps:** update dependency eslint to v10.11.0 ([#6385](https://github.com/mochajs/mocha/issues/6385)) ([38681ba](https://github.com/mochajs/mocha/commit/38681ba530325f278bc5f0953f1b153da50fe6c5))
+* **deps:** update dependency eslint to v10.17.0 ([#6419](https://github.com/mochajs/mocha/issues/6419)) ([b49d83c](https://github.com/mochajs/mocha/commit/b49d83c9f2c8ef53306ec3ff06d47c4b03a52857))
+* **deps:** update dependency eslint-plugin-n to v18.4.0 ([#6399](https://github.com/mochajs/mocha/issues/6399)) ([1afd8c2](https://github.com/mochajs/mocha/commit/1afd8c2c6c086778bc5be21a34bbe12b0c39a837))
+* **deps:** update dependency globals to v17.13.0 ([#6405](https://github.com/mochajs/mocha/issues/6405)) ([308f7e2](https://github.com/mochajs/mocha/commit/308f7e2553cde6ec0eb2f98dbf4e0a8803250398))
+* **deps:** update dependency knip to v6.39.0 ([#6377](https://github.com/mochajs/mocha/issues/6377)) ([53f09cf](https://github.com/mochajs/mocha/commit/53f09cf73e5e84bd9076ad1075d19869087f1497))
+* **deps:** update dependency rollup to v4.71.0 ([#6418](https://github.com/mochajs/mocha/issues/6418)) ([ab87e31](https://github.com/mochajs/mocha/commit/ab87e31023f2f7031e989a9537a9c3342bd9e6ca))
+* **deps:** update octoguide/bot action to v0.33.4 ([#6439](https://github.com/mochajs/mocha/issues/6439)) ([be42fea](https://github.com/mochajs/mocha/commit/be42feae761868167ba0dac23478cd73f529b9fb))
+* ensure site deploy works ([#6455](https://github.com/mochajs/mocha/issues/6455)) ([5b5afa7](https://github.com/mochajs/mocha/commit/5b5afa7b12e3f76f4e0c6afa12e960c0b378358c))
+* fix docs knip failure and check docs changes ([#6513](https://github.com/mochajs/mocha/issues/6513)) ([62d61db](https://github.com/mochajs/mocha/commit/62d61db6cf6d5862ca8ef8296eb407faf9ee8030))
+* fix maintainer validation for reopened spam PRs ([#6495](https://github.com/mochajs/mocha/issues/6495)) ([04eb516](https://github.com/mochajs/mocha/commit/04eb516fe73eb3da0ac2a057dd9349d210c19b5f))
+* fix mocha.yml syntax ([#6434](https://github.com/mochajs/mocha/issues/6434)) ([cb21a4e](https://github.com/mochajs/mocha/commit/cb21a4eba550da665fb2c3fa1ce021777a191e23))
+* fix reporter load tests when run without nyc ([#6523](https://github.com/mochajs/mocha/issues/6523)) ([624dfec](https://github.com/mochajs/mocha/commit/624dfec3de67d4111e922824d104d7fcc011bbc1))
+* fix root hooks tests when run without nyc ([#6441](https://github.com/mochajs/mocha/issues/6441)) ([6e93ca7](https://github.com/mochajs/mocha/commit/6e93ca74e17ea1241e7cfbe100bb77f163bea774))
+* fix site deploy ([#6452](https://github.com/mochajs/mocha/issues/6452)) ([2a38642](https://github.com/mochajs/mocha/commit/2a3864260078fa65768805dc0afa7e975dba46a5))
+* increase timeout for TypeScript integration test ([#6407](https://github.com/mochajs/mocha/issues/6407)) ([98b932f](https://github.com/mochajs/mocha/commit/98b932f2f9b88c744b195aad4c2de9a117c90a34))
+* label pull requests with unsigned CLAs ([#6410](https://github.com/mochajs/mocha/issues/6410)) ([2c2b896](https://github.com/mochajs/mocha/commit/2c2b89600e3ba8225bf11d7919e698060a55c86e))
+* make parallel worker shutdown test resilient to process-list lag ([#6520](https://github.com/mochajs/mocha/issues/6520)) ([7051398](https://github.com/mochajs/mocha/commit/7051398164f759841b12001e7b15866a726ff656))
+* make watch-mode file updates reliably detectable in tests ([#6393](https://github.com/mochajs/mocha/issues/6393)) ([e0716ed](https://github.com/mochajs/mocha/commit/e0716ed592abeb44daaf6280adc52ace9442327d))
+* point the ts loader fixture at the js file it documents ([#6366](https://github.com/mochajs/mocha/issues/6366)) ([262bd95](https://github.com/mochajs/mocha/commit/262bd95840e231486cfbc9ab7d254dfbe7f7ceb1))
+* remove Tidelift references ([#6502](https://github.com/mochajs/mocha/issues/6502)) ([2bf2b2c](https://github.com/mochajs/mocha/commit/2bf2b2c2a3886264f41fca4f832ff04c17ed881d))
+* untrust pull_request_target for now ([#6522](https://github.com/mochajs/mocha/issues/6522)) ([e186a33](https://github.com/mochajs/mocha/commit/e186a33f7a69ab7af794596444be9881f860ae6d))
+
+
+### 🤖 Automation
+
+* **deps:** bump OctoGuide/bot from 0.23.0 to 0.26.0 in the github-actions group across 1 directory ([#6388](https://github.com/mochajs/mocha/issues/6388)) ([b1f64d4](https://github.com/mochajs/mocha/commit/b1f64d4f90103ec008b188d180109d07315279a5))
+* **deps:** bump the github-actions group across 1 directory with 4 updates ([#6505](https://github.com/mochajs/mocha/issues/6505)) ([4b1f845](https://github.com/mochajs/mocha/commit/4b1f845ab86b0555fa56b78d2f0d2c1ea2ec3e39))
+
 ## [12.0.3](https://github.com/mochajs/mocha/compare/v12.0.2...v12.0.3) (2026-10-01)
 
 
