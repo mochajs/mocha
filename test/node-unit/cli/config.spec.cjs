@@ -4,10 +4,10 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const sinon = require("sinon");
-const rewiremock = require("rewiremock/node");
 const {
   CONFIG_FILES,
   findConfig,
+  loadConfig,
   parsers,
 } = require("../../../lib/cli/config.cjs");
 
@@ -19,17 +19,6 @@ describe("cli/config", function () {
   });
 
   describe("loadConfig()", function () {
-    let parsers;
-    let loadConfig;
-
-    beforeEach(function () {
-      const config = rewiremock.proxy(
-        require.resolve("../../../lib/cli/config.cjs"),
-      );
-      parsers = config.parsers;
-      loadConfig = config.loadConfig;
-    });
-
     describe("when parsing succeeds", function () {
       beforeEach(function () {
         sinon.stub(parsers, "yaml").returns(phonyConfigObject);
