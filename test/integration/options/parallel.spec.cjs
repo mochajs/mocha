@@ -7,6 +7,9 @@ const {
   resolveFixturePath,
 } = require("../helpers.cjs");
 const psList = require("ps-list").default;
+const debug = require("debug")("mocha:test:integration:parallel:pool-shutdown");
+const PROCESS_EXIT_POLL_ATTEMPTS = 10;
+const PROCESS_EXIT_POLL_INTERVAL_MS = 100;
 
 const REPORTER_FIXTURE_PATH = resolveFixturePath(
   "options/parallel/test-a.fixture.js",
@@ -15,39 +18,84 @@ const REPORTER_FIXTURE_PATH = resolveFixturePath(
 /**
  * Get child processes of a given PID using ps-list
  * @param {number} pid - Parent process ID
- * @param {Object} options - Options object
- * @param {boolean} options.root - Include the parent PID in results
- * @returns {Promise<number[]>} Array of child process PIDs
+ * @returns {Promise<import("ps-list").ProcessDescriptor[]>} Child processes
  */
-async function getChildPids(pid) {
+async function getChildProcesses(pid) {
+  const childProcesses = (await psList()).filter((proc) => proc.ppid === pid);
+  debug("child processes of PID %d: %O", pid, childProcesses);
+  return childProcesses;
+}
+
+/**
+ * Check whether two process snapshots refer to the same process, rather than
+ * another process that reused its PID. ps-list does not report start times on
+ * Windows, so the parent PID and process name are used there instead.
+ * @param {import("ps-list").ProcessDescriptor} expectedProcess
+ * @param {import("ps-list").ProcessDescriptor} actualProcess
+ * @returns {boolean}
+ */
+function isSameProcess(expectedProcess, actualProcess) {
+  if (expectedProcess.pid !== actualProcess.pid) {
+    return false;
+  }
+
+  if (expectedProcess.startTime && actualProcess.startTime) {
+    return (
+      expectedProcess.startTime.getTime() ===
+        actualProcess.startTime.getTime() &&
+      expectedProcess.name === actualProcess.name &&
+      expectedProcess.cmd === actualProcess.cmd
+    );
+  }
+
   return (
-    (await psList())
-      // ppid = parent process ID
-      .filter((proc) => proc.ppid === pid)
-      .map((proc) => proc.pid)
+    expectedProcess.ppid === actualProcess.ppid &&
+    expectedProcess.name === actualProcess.name
   );
 }
 
 /**
  * Waits for the given processes to exit, returning any that remain after the timeout.
- * @param {number[]} pids - Process PIDs
- * @returns {Promise<number[]>} PIDs that still exist
+ * @param {import("ps-list").ProcessDescriptor[]} expectedProcesses
+ * @returns {Promise<import("ps-list").ProcessDescriptor[]>} Processes that still exist
  */
-async function waitForProcessesToExit(pids) {
-  let remainingPids;
-  for (let attempt = 0; attempt < 10; attempt++) {
+async function waitForProcessesToExit(expectedProcesses) {
+  let remainingProcesses;
+  for (let attempt = 0; attempt < PROCESS_EXIT_POLL_ATTEMPTS; attempt++) {
     const processes = await psList();
-    remainingPids = pids.filter((pid) =>
-      processes.some((proc) => proc.pid === pid),
+    const samePidProcesses = processes.filter((proc) =>
+      expectedProcesses.some(
+        (expectedProcess) => expectedProcess.pid === proc.pid,
+      ),
     );
-    if (!remainingPids.length) {
-      return remainingPids;
+    remainingProcesses = samePidProcesses.filter((actualProcess) =>
+      expectedProcesses.some((expectedProcess) =>
+        isSameProcess(expectedProcess, actualProcess),
+      ),
+    );
+    const reusedPidProcesses = samePidProcesses.filter(
+      (process) =>
+        !remainingProcesses.some(
+          (remainingProcess) => remainingProcess.pid === process.pid,
+        ),
+    );
+    debug(
+      "process check %d/%d; remaining: %O; reused PIDs: %O",
+      attempt + 1,
+      PROCESS_EXIT_POLL_ATTEMPTS,
+      remainingProcesses,
+      reusedPidProcesses,
+    );
+    if (!remainingProcesses.length) {
+      return remainingProcesses;
     }
-    if (attempt < 9) {
-      await new Promise((resolve) => setTimeout(resolve, 100));
+    if (attempt < PROCESS_EXIT_POLL_ATTEMPTS - 1) {
+      await new Promise((resolve) =>
+        setTimeout(resolve, PROCESS_EXIT_POLL_INTERVAL_MS),
+      );
     }
   }
-  return remainingPids;
+  return remainingProcesses;
 }
 
 /**
@@ -92,17 +140,91 @@ async function assertReporterOutputEquality(reporter) {
 }
 
 /**
- * Polls a process for its list of children PIDs. Returns the first non-empty list found
+ * Polls a process for its list of children. Returns the first non-empty list found
  * @param {number} pid - Process PID
- * @returns {number[]} Child PIDs
+ * @returns {Promise<import("ps-list").ProcessDescriptor[]>} Child processes
  */
-async function waitForChildPids(pid) {
-  let childPids = [];
-  while (!childPids.length) {
-    childPids = await getChildPids(pid);
-    await new Promise((resolve) => setTimeout(resolve, 100));
+async function waitForChildProcesses(pid) {
+  let childProcesses = [];
+  while (!childProcesses.length) {
+    childProcesses = await getChildProcesses(pid);
+    await new Promise((resolve) =>
+      setTimeout(resolve, PROCESS_EXIT_POLL_INTERVAL_MS),
+    );
   }
-  return childPids;
+  debug("tracking child processes of PID %d: %O", pid, childProcesses);
+  return childProcesses;
+}
+
+describe("process identity", function () {
+  it("should not match a different process with the same PID", function () {
+    const expectedProcess = {
+      pid: 123,
+      ppid: 456,
+      name: "node",
+      startTime: new Date(1000),
+      cmd: "node worker.js",
+    };
+    const reusedPidProcess = {
+      ...expectedProcess,
+      startTime: new Date(2000),
+    };
+
+    return expect(
+      isSameProcess(expectedProcess, reusedPidProcess),
+      "to be false",
+    );
+  });
+
+  it("should match a process whose parent has exited", function () {
+    const expectedProcess = {
+      pid: 123,
+      ppid: 456,
+      name: "node",
+      startTime: new Date(1000),
+      cmd: "node worker.js",
+    };
+    const orphanedProcess = { ...expectedProcess, ppid: 1 };
+
+    return expect(
+      isSameProcess(expectedProcess, orphanedProcess),
+      "to be true",
+    );
+  });
+
+  it("should use parent PID and name when start time is unavailable", function () {
+    const expectedProcess = { pid: 123, ppid: 456, name: "node" };
+
+    return Promise.all([
+      expect(isSameProcess(expectedProcess, expectedProcess), "to be true"),
+      expect(
+        isSameProcess(expectedProcess, { ...expectedProcess, ppid: 789 }),
+        "to be false",
+      ),
+      expect(
+        isSameProcess(expectedProcess, { ...expectedProcess, name: "worker" }),
+        "to be false",
+      ),
+    ]);
+  });
+});
+
+/**
+ * Run Mocha and verify that it does not leave any worker processes behind.
+ * @param {string[]} args - Arguments to pass to `mocha`
+ */
+async function expectNoOrphanedProcesses(args) {
+  const [mochaProcess, promise] = invokeMochaAsync(args);
+  debug("started subprocess PID %d with args %O", mochaProcess.pid, args);
+  const childProcesses = await waitForChildProcesses(mochaProcess.pid);
+  const result = await promise;
+  debug(
+    "subprocess PID %d closed with code %s and signal %s",
+    mochaProcess.pid,
+    result.code,
+    mochaProcess.signalCode,
+  );
+  return expect(await waitForProcessesToExit(childProcesses), "to be empty");
 }
 
 describe("--parallel", function () {
@@ -532,40 +654,28 @@ describe("--parallel", function () {
     });
   });
 
-  // - `waitForChildPids` polls for created children
+  // - `waitForChildProcesses` polls for created children
   // - `await promise` waits for `invokeMochaAsync` to complete, which should
-  //   kill all children
+  //   close the Mocha process after its worker pool has terminated
   // - `waitForProcessesToExit` waits for all known processes to be killed
   // - if any remain after the timeout, the test fails
   describe("pool shutdown", function () {
     describe("during normal operation", function () {
       it("should not leave orphaned processes around", async function () {
-        const [{ pid }, promise] = invokeMochaAsync([
+        return expectNoOrphanedProcesses([
           resolveFixturePath("options/parallel/test-*.fixture.js"),
           "--parallel",
         ]);
-        const childPids = await waitForChildPids(pid);
-        await promise;
-        return expect(
-          await waitForProcessesToExit([pid, ...childPids]),
-          "to be empty",
-        );
       });
     });
 
     describe("during operation with --bail", function () {
       it("should not leave orphaned processes around", async function () {
-        const [{ pid }, promise] = invokeMochaAsync([
+        return expectNoOrphanedProcesses([
           resolveFixturePath("options/parallel/test-*.fixture.js"),
           "--bail",
           "--parallel",
         ]);
-        const childPids = await waitForChildPids(pid);
-        await promise;
-        return expect(
-          await waitForProcessesToExit([pid, ...childPids]),
-          "to be empty",
-        );
       });
     });
   });
