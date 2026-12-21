@@ -20,7 +20,8 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: googleapis/release-please-action@v4
+      # https://github.com/googleapis/release-please-action
+      - uses: googleapis/release-please-action@v5
         id: release
         with:
           config-file: .github/release-please/config.json
@@ -47,9 +48,6 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts --force --no-fund --no-audit
 
-      # Must explicitly set `--tag=v11` to avoid implicit "latest" tag
-      # v11.x is not latest anymore
-      # https://docs.npmjs.com/cli/v12/commands/npm-publish#tag
-      - run: npm publish --provenance --access public --tag=v11
+      - run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
