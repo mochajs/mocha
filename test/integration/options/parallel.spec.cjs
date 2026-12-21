@@ -34,9 +34,8 @@ async function getChildPids(pid) {
  * @returns {Promise<number[]>} PIDs that still exist
  */
 async function waitForProcessesToExit(pids) {
-  const timeout = Date.now() + 5000;
   let remainingPids;
-  do {
+  for (let attempt = 0; attempt < 10; attempt++) {
     const processes = await psList();
     remainingPids = pids.filter((pid) =>
       processes.some((proc) => proc.pid === pid),
@@ -44,8 +43,10 @@ async function waitForProcessesToExit(pids) {
     if (!remainingPids.length) {
       return remainingPids;
     }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  } while (Date.now() < timeout);
+    if (attempt < 9) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
   return remainingPids;
 }
 
