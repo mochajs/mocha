@@ -402,7 +402,7 @@ describe("lib/utils", function () {
     });
 
     it("should not trust Symbol.toStringTag claiming a built-in type", function () {
-      ["Array", "Date", "Map", "String"].forEach(function (tag) {
+      ["Array", "Buffer", "Date", "Map", "String"].forEach(function (tag) {
         var travis = { name: "travis", [Symbol.toStringTag]: tag };
         travis.whoami = travis;
 
@@ -412,6 +412,41 @@ describe("lib/utils", function () {
           '{\n  "name": "travis"\n  "whoami": [Circular]\n}',
         );
       });
+    });
+
+    it("should not trust an object created from Buffer.prototype", function () {
+      var travis = Object.create(Buffer.prototype);
+      travis.name = "travis";
+      travis.whoami = travis;
+
+      expect(
+        stringify(travis),
+        "to be",
+        '{\n  "name": "travis"\n  "whoami": [Circular]\n}',
+      );
+      expect(stringify({ travis }), "to contain", '"name": "travis"');
+      expect(stringify(Buffer.from([0x01])), "to be", "[\n  1\n]");
+    });
+
+    it("should preserve the message of an Error with enumerable fields", function () {
+      var actual = Object.assign(new Error("actual"), { code: "E" });
+      var expected = Object.assign(new Error("expected"), { code: "E" });
+
+      expect(
+        stringify({ error: actual }),
+        "to be",
+        '{\n  "error": {\n    "message": "actual"\n    "code": "E"\n  }\n}',
+      );
+      expect(
+        stringify({ error: actual }),
+        "not to be",
+        stringify({ error: expected }),
+      );
+      expect(
+        stringify(actual),
+        "to be",
+        '{\n  "message": "actual"\n  "code": "E"\n}',
+      );
     });
 
     it("should handle circular own properties on a Map", function () {
