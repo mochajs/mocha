@@ -284,6 +284,15 @@ describe("Mocha", function () {
                 code: "ERR_MOCHA_INVALID_REPORTER",
               },
             );
+            expect(
+              stubs.errors.createInvalidReporterError,
+              "to have a call satisfying",
+              [
+                "bad weirdness in this one",
+                expect.it("to be a string"),
+                { message: "bad weirdness in this one" },
+              ],
+            );
           });
         });
       });
@@ -307,6 +316,15 @@ describe("Mocha", function () {
               {
                 code: "ERR_MOCHA_INVALID_REPORTER",
               },
+            );
+            expect(
+              stubs.errors.createInvalidReporterError,
+              "to have a call satisfying",
+              [
+                "bad weirdness in this one",
+                expect.it("to be a string"),
+                { message: "bad weirdness in this one" },
+              ],
             );
           });
         });

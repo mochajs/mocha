@@ -122,6 +122,18 @@ describe("stackTraceFilter()", function () {
         expect(filter(stack.join("\n")), "to be", stack.slice(0, 2).join("\n"));
       });
     });
+
+    it("should filter out Mocha frames given as file: URLs", function () {
+      var stack = [
+        "Error: failed",
+        "at Context.<anonymous> (test/mytest.js:5:9)",
+        "at callFn (file:///C:/Users/ishida/src/test/node_modules/mocha/lib/runnable.js:360:23)",
+        "at Test.run (file:///C:/Users/ishida/src/test/node_modules/mocha/lib/runnable.js:348:7)",
+        "at file:///C:/Users/ishida/src/test/node_modules/mocha/lib/runner.js:951:12",
+        "at next (file:///home/ishida/src/test/node_modules/mocha/lib/runner.js:726:14)",
+      ];
+      expect(filter(stack.join("\n")), "to be", stack.slice(0, 2).join("\n"));
+    });
   });
 
   describe("on browser", function () {
