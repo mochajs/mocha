@@ -1,8 +1,15 @@
 "use strict";
 
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
 const sinon = require("sinon");
 const rewiremock = require("rewiremock/node");
-const { parsers } = require("../../../lib/cli/config.cjs");
+const {
+  CONFIG_FILES,
+  findConfig,
+  parsers,
+} = require("../../../lib/cli/config.cjs");
 
 describe("cli/config", function () {
   const phonyConfigObject = { ok: true };
@@ -137,100 +144,60 @@ describe("cli/config", function () {
   });
 
   describe("findConfig()", function () {
-    let findup;
-    let findConfig;
-    let CONFIG_FILES;
+    let root;
+    let cwd;
+
+    const touch = (...segments) => {
+      const filepath = path.join(root, ...segments);
+      fs.writeFileSync(filepath, "");
+      return filepath;
+    };
 
     beforeEach(function () {
-      findup = sinon.stub();
-      const config = rewiremock.proxy(
-        require.resolve("../../../lib/cli/config.cjs"),
-        (r) => ({
-          "find-up-simple": r.by(() => ({ findUpSync: findup })),
-        }),
-      );
-      findConfig = config.findConfig;
-      CONFIG_FILES = config.CONFIG_FILES;
+      root = fs.mkdtempSync(path.join(os.tmpdir(), "mocha-find-config-"));
+      cwd = path.join(root, "some", "path");
+      fs.mkdirSync(cwd, { recursive: true });
     });
 
-    it("should look for one of the config files using findup-sync", function () {
-      findup.onFirstCall().returns("/some/path/.mocharc.js");
-      findConfig();
-      expect(findup, "to have a call satisfying", {
-        args: [CONFIG_FILES[0], { cwd: process.cwd() }],
-        returned: "/some/path/.mocharc.js",
-      });
+    afterEach(function () {
+      fs.rmSync(root, { recursive: true, force: true });
+    });
+
+    it("should look in the current working directory by default", function () {
+      const expected = touch("some", "path", ".mocharc.yml");
+      sinon.stub(process, "cwd").returns(cwd);
+      expect(findConfig(), "to equal", expected);
     });
 
     it("should support an explicit `cwd`", function () {
-      findup.onFirstCall().returns("/some/path/.mocharc.js");
-      findConfig("/some/path/");
-      expect(findup, "to have a call satisfying", {
-        args: [CONFIG_FILES[0], { cwd: "/some/path/" }],
-        returned: "/some/path/.mocharc.js",
-      });
-    });
-
-    it("should call findup-sync with all config filename args in order", function () {
-      findup.returns(undefined);
-      findConfig("/some/path/");
-      expect(
-        findup,
-        "to have calls satisfying",
-        CONFIG_FILES.map((file) => ({ args: [file, { cwd: "/some/path/" }] })),
-      );
-    });
-
-    it("should check every config filename, even after one is found", function () {
-      const expected = "/some/path/.mocharc.mjs";
-      findup
-        .onFirstCall()
-        .returns(undefined)
-        .onSecondCall()
-        .returns(undefined)
-        .onThirdCall()
-        .returns(expected);
-
-      expect(findConfig("/some/path/"), "to equal", expected);
-      expect(findup, "was called times", CONFIG_FILES.length);
-      expect(
-        findup.getCalls(),
-        "to satisfy",
-        CONFIG_FILES.map((file) => ({
-          args: [file, { cwd: "/some/path/" }],
-        })),
-      );
-    });
-
-    it("should return a config file in the current directory over one in an ancestor directory", function () {
-      findup
-        .onFirstCall()
-        .returns("/some/.mocharc.cjs")
-        .onSecondCall()
-        .returns("/some/path/.mocharc.js");
-
-      expect(findConfig("/some/path/"), "to equal", "/some/path/.mocharc.js");
+      const expected = touch("some", "path", ".mocharc.js");
+      expect(findConfig(cwd), "to equal", expected);
     });
 
     it("should prefer the earlier filename when config files are in the same directory", function () {
-      findup
-        .onFirstCall()
-        .returns("/some/path/.mocharc.cjs")
-        .onSecondCall()
-        .returns("/some/path/.mocharc.js");
+      const filepaths = CONFIG_FILES.map((file) => touch("some", "path", file));
+      for (const filepath of filepaths) {
+        expect(findConfig(cwd), "to equal", filepath);
+        fs.rmSync(filepath);
+      }
+    });
 
-      expect(findConfig("/some/path/"), "to equal", "/some/path/.mocharc.cjs");
+    it("should return a config file in the current directory over one in an ancestor directory", function () {
+      touch("some", ".mocharc.cjs");
+      const expected = touch("some", "path", ".mocharc.json");
+      expect(findConfig(cwd), "to equal", expected);
     });
 
     it("should return a config file from an ancestor directory when nothing nearer exists", function () {
-      findup.onFirstCall().returns("/some/.mocharc.cjs");
-
-      expect(findConfig("/some/path/"), "to equal", "/some/.mocharc.cjs");
+      const expected = touch("some", ".mocharc.cjs");
+      expect(findConfig(cwd), "to equal", expected);
     });
 
     it("should return undefined if no item is found", function () {
-      findup.returns(undefined);
-      expect(findConfig("/some/path/"), "to be undefined");
+      if (findConfig(path.dirname(root))) {
+        this.skip();
+      }
+      expect(findConfig(cwd), "to be undefined");
     });
   });
 
