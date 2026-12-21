@@ -110,6 +110,9 @@ Mocha.Runner.immediately = function (callback) {
   }
 };
 
+// The queue already runs one slice of callbacks per task, so setup hooks share it.
+Mocha.Runner.immediatelySameTurn = Mocha.Runner.immediately;
+
 /**
  * Function to allow assertion libraries to throw errors directly into mocha.
  * This is useful when running tests in a browser because window.onerror will

@@ -27,4 +27,9 @@ export const suites = [
     ui: "bdd",
     specs: ["/test/browser-specific/html-reporter.spec.js"],
   },
+  {
+    name: "batching",
+    ui: "bdd",
+    specs: ["/test/browser-specific/batching.spec.js"],
+  },
 ];
