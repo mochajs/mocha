@@ -368,6 +368,138 @@ describe("lib/utils", function () {
       expect(stringify(travis), "to be", '{\n  "fn": [Circular]\n}');
     });
 
+    it("should handle circular structures with a custom Symbol.toStringTag", function () {
+      var travis = { name: "travis", [Symbol.toStringTag]: "CustomTag" };
+      travis.whoami = travis;
+
+      expect(
+        stringify(travis),
+        "to be",
+        '{\n  "name": "travis"\n  "whoami": [Circular]\n}',
+      );
+      expect(
+        stringify({ travis }),
+        "to be",
+        '{\n  "travis": {\n    "name": "travis"\n    "whoami": [Circular]\n  }\n}',
+      );
+    });
+
+    it("should handle circular structures with Symbol.toStringTag on the prototype", function () {
+      class Travis {
+        get [Symbol.toStringTag]() {
+          return "Travis";
+        }
+      }
+      var travis = new Travis();
+      travis.name = "travis";
+      travis.whoami = travis;
+
+      expect(
+        stringify(travis),
+        "to be",
+        '{\n  "name": "travis"\n  "whoami": [Circular]\n}',
+      );
+    });
+
+    it("should not trust Symbol.toStringTag claiming a built-in type", function () {
+      ["Array", "Buffer", "Date", "Map", "String", "URL"].forEach(
+        function (tag) {
+          var travis = { name: "travis", [Symbol.toStringTag]: tag };
+          travis.whoami = travis;
+
+          expect(
+            stringify(travis),
+            "to be",
+            '{\n  "name": "travis"\n  "whoami": [Circular]\n}',
+          );
+        },
+      );
+    });
+
+    it("should not trust an object created from Buffer.prototype", function () {
+      var travis = Object.create(Buffer.prototype);
+      travis.name = "travis";
+      travis.whoami = travis;
+
+      expect(
+        stringify(travis),
+        "to be",
+        '{\n  "name": "travis"\n  "whoami": [Circular]\n}',
+      );
+      expect(stringify({ travis }), "to contain", '"name": "travis"');
+      expect(stringify(Buffer.from([0x01])), "to be", "[\n  1\n]");
+    });
+
+    it("should preserve the message of an Error with enumerable fields", function () {
+      var actual = Object.assign(new Error("actual"), { code: "E" });
+      var expected = Object.assign(new Error("expected"), { code: "E" });
+
+      expect(
+        stringify({ error: actual }),
+        "to be",
+        '{\n  "error": {\n    "name": "Error"\n    "message": "actual"\n    "code": "E"\n  }\n}',
+      );
+      expect(
+        stringify({ error: actual }),
+        "not to be",
+        stringify({ error: expected }),
+      );
+      expect(
+        stringify(actual),
+        "to be",
+        '{\n  "name": "Error"\n  "message": "actual"\n  "code": "E"\n}',
+      );
+    });
+
+    it("should preserve the name of an Error subclass with enumerable fields", function () {
+      var typeError = Object.assign(new TypeError("same"), { code: "E" });
+      var rangeError = Object.assign(new RangeError("same"), { code: "E" });
+
+      expect(
+        stringify({ error: typeError }),
+        "to be",
+        '{\n  "error": {\n    "name": "TypeError"\n    "message": "same"\n    "code": "E"\n  }\n}',
+      );
+      expect(
+        stringify({ error: typeError }),
+        "not to be",
+        stringify({ error: rangeError }),
+      );
+    });
+
+    it("should preserve the href of a URL with enumerable fields", function () {
+      var actual = Object.assign(new URL("https://example.com/actual"), {
+        meta: 1,
+      });
+      var expected = Object.assign(new URL("https://example.com/expected"), {
+        meta: 1,
+      });
+
+      expect(
+        stringify({ url: actual }),
+        "to be",
+        '{\n  "url": {\n    "href": "https://example.com/actual"\n    "meta": 1\n  }\n}',
+      );
+      expect(
+        stringify({ url: actual }),
+        "not to be",
+        stringify({ url: expected }),
+      );
+      expect(
+        stringify(actual),
+        "to be",
+        '{\n  "href": "https://example.com/actual"\n  "meta": 1\n}',
+      );
+    });
+
+    it("should handle circular own properties on a Map", function () {
+      var travis = new Map();
+      travis.whoami = travis;
+
+      expect(stringify(travis), "to be", '{\n  "whoami": [Circular]\n}');
+      expect(stringify(new Map([["name", "travis"]])), "to be", "{}");
+    });
+
     it("should handle various non-undefined, non-null, non-object, non-array, non-date, and non-function values", function () {
       var regexp = /(?:)/;
       var regExpObj = { regexp };
