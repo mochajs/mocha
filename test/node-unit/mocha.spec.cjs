@@ -276,7 +276,7 @@ describe("Mocha", function () {
             expect(
               function () {
                 mocha.reporter(
-                  "./test/node-unit/fixtures/wonky-reporter.fixture.js",
+                  "./test/node-unit/fixtures/wonky-reporter.fixture.cjs",
                 );
               },
               "to throw",
@@ -309,7 +309,7 @@ describe("Mocha", function () {
             expect(
               function () {
                 mocha.reporter(
-                  "../test/node-unit/fixtures/wonky-reporter.fixture.js",
+                  "../test/node-unit/fixtures/wonky-reporter.fixture.cjs",
                 );
               },
               "to throw",
