@@ -33,6 +33,21 @@ Tests can appear before, after, or interspersed with your hooks.
 Hooks will run in the order they are defined, as appropriate: all `before()` hooks run (once), then any `beforeEach()` hooks, tests, any `afterEach()` hooks, and finally `after()` hooks (once).
 :::
 
+## Hooks in Other Interfaces
+
+The hook names above belong to the default BDD interface.
+Other interfaces may use different names for the equivalent setup and teardown hooks:
+
+| Interface | Before/after a suite | Before/after each test |
+| --- | --- | --- |
+| BDD | `before()`, `after()` | `beforeEach()`, `afterEach()` |
+| TDD | `suiteSetup()`, `suiteTeardown()` | `setup()`, `teardown()` |
+| QUnit | `before()`, `after()` | `beforeEach()`, `afterEach()` |
+| Exports | `before`, `after` properties | `beforeEach`, `afterEach` properties |
+
+With the Exports interface, define the hooks as properties of the exported suite object rather than as globals.
+See the [interface documentation](/interfaces/about/) for examples of each interface.
+
 ## Describing Hooks
 
 Any hook can be invoked with an optional description, making it easier to pinpoint errors in your tests.
