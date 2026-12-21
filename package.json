@@ -117,7 +117,7 @@
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@test/esm-only-loader": "./test/compiler-fixtures/esm-only-loader",
-    "@types/node": "^24.0.0",
+    "@types/node": "20.19.0",
     "chai": "^6.0.0",
     "coffeescript": "^2.6.1",
     "cross-env": "^10.0.0",
