@@ -54,6 +54,7 @@
     "lint:installed-check": "installed-check --engine-check --ignore-dev",
     "lint:knip": "knip --cache",
     "lint:knip-docs": "cd docs && npm run lint:knip",
+    "lint:overrides": "sh scripts/check-overrides.sh",
     "lint:code": "eslint . --max-warnings 0",
     "prelint": "npm run clean",
     "lint": "run-p --aggregate-output --continue-on-error lint:*",
