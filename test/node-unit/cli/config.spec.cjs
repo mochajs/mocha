@@ -9,7 +9,7 @@ const {
   findConfig,
   loadConfig,
   parsers,
-} = require("../../../lib/cli/config.cjs");
+} = require("../../../lib/cli/config.js");
 
 describe("cli/config", function () {
   const phonyConfigObject = { ok: true };
