@@ -984,6 +984,33 @@ describe("Runner", function () {
       });
     });
 
+    describe("unhandled()", function () {
+      it("should not re-emit unhandledRejection to other listeners (issue #4743)", function () {
+        if (process.browser) this.skip();
+
+        const runners = [runner, new Runner(suite), new Runner(suite)];
+        let calls = 0;
+        const listener = () => {
+          calls++;
+        };
+        process.on("unhandledRejection", listener);
+        runners.forEach((r) => process.on("unhandledRejection", r.unhandled));
+        try {
+          process.emit(
+            "unhandledRejection",
+            new Error("boom"),
+            Promise.resolve(),
+          );
+        } finally {
+          process.removeListener("unhandledRejection", listener);
+          runners.forEach((r) =>
+            process.removeListener("unhandledRejection", r.unhandled),
+          );
+        }
+        expect(calls, "to be", 1);
+      });
+    });
+
     describe("uncaught()", function () {
       beforeEach(function () {
         sinon.stub(runner, "fail");
