@@ -168,6 +168,7 @@
     "supports-color": false,
     "./lib/nodejs/buffered-worker-pool.js": false,
     "./lib/nodejs/esm-utils.cjs": false,
+    "./lib/nodejs/handle-requires.js": false,
     "./lib/nodejs/file-unloader.js": false,
     "./lib/nodejs/parallel-buffered-runner.js": false,
     "./lib/nodejs/serializer.js": false,
