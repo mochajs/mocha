@@ -145,7 +145,7 @@ These requirements apply to all contributions and are not unique to AI-generated
 
 Now that the pull request exists, some tasks will be run on it:
 
-1. If you have not signed our [Contributor License Agreement](docs.linuxfoundation.org/lfx/easycla/v2-current/contributors), a friendly robot will prompt you to do so.
+1. If you have not signed our [Contributor License Agreement](https://docs.linuxfoundation.org/lfx/easycla/v2-current/contributors), a friendly robot will prompt you to do so.
    A [CLA](https://openjsf.org/cla) (electronic) signature is **required** for all contributions of code to Mocha.
 1. Continuous integration checks will run against your changes.
    The result of these checks will be displayed on your PR.
