@@ -512,7 +512,7 @@ describe("Base reporter", function () {
 
     it("should not duplicate an embedded stack when the message's frames are rewritten in the stack", function () {
       var embeddedMessage =
-        "An error occured with following trace:\n\nError\n    at inner (/original/foo.js:1:1)";
+        "An error occurred with following trace:\n\nError\n    at inner (/original/foo.js:1:1)";
       var rewritten = embeddedMessage.replace(/\/original\//g, "/filtered/");
       var err = {
         message: embeddedMessage,
@@ -527,13 +527,13 @@ describe("Base reporter", function () {
       expect(
         errOut,
         "to be",
-        "1) test title:\n     Error: An error occured with following trace:\n\nError\n      at inner (/filtered/foo.js:1:1)\n      at runTest (lib/runner.js:1:1)",
+        "1) test title:\n     Error: An error occurred with following trace:\n\nError\n      at inner (/filtered/foo.js:1:1)\n      at runTest (lib/runner.js:1:1)",
       );
     });
 
     it("should split identically when the rewritten stack has a trailing newline", function () {
       var embeddedMessage =
-        "An error occured with following trace:\n\nError\n    at inner (/original/foo.js:1:1)";
+        "An error occurred with following trace:\n\nError\n    at inner (/original/foo.js:1:1)";
       var rewritten = embeddedMessage.replace(/\/original\//g, "/filtered/");
       var err = {
         message: embeddedMessage,
@@ -546,7 +546,7 @@ describe("Base reporter", function () {
       expect(
         errOut,
         "to be",
-        "1) test title:\n     Error: An error occured with following trace:\n\nError\n      at inner (/filtered/foo.js:1:1)\n      at runTest (lib/runner.js:1:1)",
+        "1) test title:\n     Error: An error occurred with following trace:\n\nError\n      at inner (/filtered/foo.js:1:1)\n      at runTest (lib/runner.js:1:1)",
       );
     });
   });
