@@ -25,14 +25,17 @@ describe('global "mocha" object', function () {
     const preloadPath = resolveFixturePath(
       "global-variable-occupied.fixture.js",
     );
-    const result = await runMochaAsync(DEFAULT_FIXTURE, [], {
-      stdio: "pipe",
-      env: {
-        ...process.env,
-        DEBUG: "mocha:context",
-        NODE_OPTIONS: `--require ${preloadPath}`,
+    const result = await runMochaAsync(
+      DEFAULT_FIXTURE,
+      ["--node-option", `require=${preloadPath}`],
+      {
+        stdio: "pipe",
+        env: {
+          ...process.env,
+          DEBUG: "mocha:context",
+        },
       },
-    });
+    );
     expect(result.code, "to be", 0);
     expect(result.output, "to contain", "unable to define globalThis.mocha");
   });
