@@ -515,6 +515,49 @@ describe("--watch", function () {
       });
     });
 
+    // Regression test for https://github.com/mochajs/mocha/issues/4016
+    it("reloads transitive unwatched dependents when a watched dependency changes", function () {
+      const libA = path.join(tempDir, "lib-a", "index.js");
+      const libB = path.join(tempDir, "lib-b", "index.js");
+      const testFile = path.join(tempDir, "test", "main.js");
+
+      fs.mkdirSync(path.dirname(libA), { recursive: true });
+      fs.mkdirSync(path.dirname(libB), { recursive: true });
+      fs.mkdirSync(path.dirname(testFile), { recursive: true });
+
+      fs.writeFileSync(libA, "module.exports = true;\n");
+      fs.writeFileSync(libB, 'module.exports = require("../lib-a");\n');
+      fs.writeFileSync(
+        testFile,
+        [
+          'const assert = require("node:assert");',
+          'const value = require("../lib-b");',
+          'it("works", function () {',
+          "  assert(value);",
+          "});",
+          "",
+        ].join("\n"),
+      );
+
+      return runMochaWatchJSONAsync(
+        [testFile, "--watch-files", "lib-a,test"],
+        tempDir,
+        () => {
+          replaceFileContents(
+            libA,
+            "module.exports = true;",
+            "module.exports = false;",
+          );
+        },
+      ).then((results) => {
+        expect(results, "to have length", 2);
+        expect(results[0].passes, "to have length", 1);
+        expect(results[0].failures, "to have length", 0);
+        expect(results[1].passes, "to have length", 0);
+        expect(results[1].failures, "to have length", 1);
+      });
+    });
+
     // Regression test for https://github.com/mochajs/mocha/issues/1948
     it("reports a global leak on every run", function () {
       const testFile = path.join(tempDir, "test.js");
