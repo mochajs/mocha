@@ -132,6 +132,22 @@ describe("parse-args", function () {
     );
   });
 
+  it("preserves empty array options without adding an empty string", function () {
+    expect(
+      parseMochaArgs([], defaults, {
+        require: [],
+        file: [],
+        extension: [],
+      }),
+      "to satisfy",
+      {
+        require: [],
+        file: [],
+        extension: [],
+      },
+    );
+  });
+
   it("canonicalizes aliases from config objects", function () {
     const result = parseMochaArgs([], defaults, {
       R: "json",
