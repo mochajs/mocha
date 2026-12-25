@@ -134,6 +134,25 @@ describe("Suite", function () {
       });
     });
 
+    describe("retries()", function () {
+      beforeEach(function () {
+        suite = new Suite("A Suite");
+      });
+
+      describe("when no argument is passed", function () {
+        it("should return the retries value", function () {
+          expect(suite.retries(), "to be", -1);
+        });
+      });
+
+      describe("when argument is passed", function () {
+        it("should return the Suite object", function () {
+          const newSuite = suite.retries(2);
+          expect(newSuite.retries(), "to be", 2);
+        });
+      });
+    });
+
     describe("bail()", function () {
       beforeEach(function () {
         suite = new Suite("A Suite");
@@ -382,6 +401,38 @@ describe("Suite", function () {
       it("treats suite as pending if its parent is pending", function () {
         first.pending = true;
         expect(second.isPending(), "to be", true);
+      });
+    });
+
+    describe("when called after children are registered", function () {
+      let test;
+      let childSuite;
+      let childTest;
+
+      beforeEach(function () {
+        suite = new Suite("A Suite", new Context());
+        test = new Test("test");
+        suite.addTest(test);
+        childSuite = new Suite("child suite", suite.context);
+        childTest = new Test("child test");
+        childSuite.addTest(childTest);
+        suite.addSuite(childSuite);
+      });
+
+      it("should propagate retries() to tests and nested suites", function () {
+        suite.retries(3);
+
+        expect(test.retries(), "to be", 3);
+        expect(childSuite.retries(), "to be", 3);
+        expect(childTest.retries(), "to be", 3);
+      });
+
+      it("should propagate slow() to tests and nested suites", function () {
+        suite.slow("5 seconds");
+
+        expect(test.slow(), "to be", 5000);
+        expect(childSuite.slow(), "to be", 5000);
+        expect(childTest.slow(), "to be", 5000);
       });
     });
 
