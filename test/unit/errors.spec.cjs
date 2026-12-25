@@ -24,6 +24,16 @@ describe("Errors", function () {
         },
       );
     });
+
+    it("should keep the original error as cause when given one", function () {
+      var cause = new Error("bad weirdness");
+      expect(
+        errors.createInvalidReporterError(message, "badReporter", cause),
+        "to have property",
+        "cause",
+        cause,
+      );
+    });
   });
 
   describe("createInvalidInterfaceError()", function () {

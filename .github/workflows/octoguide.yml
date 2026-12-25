@@ -1,9 +1,11 @@
 jobs:
+  #! Never run code in this workflow file
+  # Ref https://github.com/mochajs/mocha/issues/6521
   octoguide:
     if: ${{ !endsWith(github.actor, '[bot]') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: OctoGuide/bot@0.26.0
+      - uses: OctoGuide/bot@0.33.5
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -20,8 +22,9 @@ on:
     types: [edited, opened]
   pull_request_review_comment:
     types: [created, deleted, edited]
-  pull_request_target:
-    types: [edited, opened]
+  # TODO https://github.com/mochajs/mocha/issues/6521
+  # pull_request_target:
+  #   types: [edited, opened]
 
 permissions:
   discussions: write

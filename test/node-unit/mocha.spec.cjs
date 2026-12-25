@@ -276,13 +276,22 @@ describe("Mocha", function () {
             expect(
               function () {
                 mocha.reporter(
-                  "./test/node-unit/fixtures/wonky-reporter.fixture.js",
+                  "./test/node-unit/fixtures/wonky-reporter.fixture.cjs",
                 );
               },
               "to throw",
               {
                 code: "ERR_MOCHA_INVALID_REPORTER",
               },
+            );
+            expect(
+              stubs.errors.createInvalidReporterError,
+              "to have a call satisfying",
+              [
+                "bad weirdness in this one",
+                expect.it("to be a string"),
+                { message: "bad weirdness in this one" },
+              ],
             );
           });
         });
@@ -300,13 +309,22 @@ describe("Mocha", function () {
             expect(
               function () {
                 mocha.reporter(
-                  "../test/node-unit/fixtures/wonky-reporter.fixture.js",
+                  "../test/node-unit/fixtures/wonky-reporter.fixture.cjs",
                 );
               },
               "to throw",
               {
                 code: "ERR_MOCHA_INVALID_REPORTER",
               },
+            );
+            expect(
+              stubs.errors.createInvalidReporterError,
+              "to have a call satisfying",
+              [
+                "bad weirdness in this one",
+                expect.it("to be a string"),
+                { message: "bad weirdness in this one" },
+              ],
             );
           });
         });
