@@ -192,3 +192,42 @@ test("HTML reporter still filters tests in the root suite", async ({
   await expect(page.locator("#mocha-report .test:visible")).toHaveCount(2);
   await expect(page.locator("#mocha-report .test.fail")).toBeHidden();
 });
+
+test("HTML reporter expands skipped tests only when they have code to show", async ({
+  page,
+}) => {
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error));
+  await page.goto("/");
+  await page.setContent('<div id="mocha"></div>');
+  await page.addStyleTag({ url: "/mocha.css" });
+  await page.addScriptTag({ url: "/mocha.js" });
+  await page.evaluate(() => {
+    mocha.setup({ ui: "bdd", reporter: "html" });
+    it("no callback");
+    it.skip("static skip", () => {});
+    it("runtime skip", function () {
+      this.skip();
+    });
+    mocha.run(() => {
+      window.reportFinished = true;
+    });
+  });
+  await page.waitForFunction(() => window.reportFinished);
+  const skippedTests = page.locator("#mocha-report .test.pending");
+  await expect(skippedTests).toHaveCount(3);
+
+  for (const name of ["no callback", "static skip"]) {
+    await heading(page, name).click();
+    await expect(
+      skippedTests.filter({ hasText: name }).locator("pre"),
+    ).toHaveCount(0);
+  }
+
+  const code = skippedTests.filter({ hasText: "runtime skip" }).locator("pre");
+  await expect(code).toBeHidden();
+  await heading(page, "runtime skip").click();
+  await expect(code).toBeVisible();
+  await expect(code).toHaveText("this.skip();");
+  expect(pageErrors).toEqual([]);
+});
