@@ -134,7 +134,7 @@ If you find your tests don't work properly when run with [`--parallel`](/running
 - ✅ Double-check your [config file](/running/configuring); options set in config files will be merged with any command-line option.
 - ✅ Look for [root hooks](#root-hooks-are-not-global) in your tests.
   Move them into a [Root Hook Plugin](/features/root-hook-plugins).
-- ✅ Do any assertion, mock, or other test libraries you're consuming use root hooks? They may need to be [migrated](#migrating-a-library-to-use-root-hook-plugins) for compatibility with parallel mode.
+- ✅ Do any assertion, mock, or other test libraries you're consuming use root hooks? They may need to be [migrated](/features/root-hook-plugins#migrating-a-library-to-use-root-hook-plugins) for compatibility with parallel mode.
 - ✅ If tests are unexpectedly timing out, you may need to increase the default test timeout (via [`--timeout`](/running/cli#--timeout-ms--t-ms))
 - ✅ Ensure your tests do not depend on being run in a specific order.
 - ✅ Ensure your tests clean up after themselves; remove temp files, handles, sockets, etc.
