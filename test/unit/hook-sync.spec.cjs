@@ -1,5 +1,7 @@
 "use strict";
 
+var { expect } = require("chai");
+
 describe("serial", function () {
   var calls = [];
 
@@ -20,12 +22,16 @@ describe("serial", function () {
     });
 
     it("one", function () {
-      expect(calls, "to equal", ["parent before", "before", "before test one"]);
+      expect(calls).to.deep.equal([
+        "parent before",
+        "before",
+        "before test one",
+      ]);
       calls.push("one");
     });
 
     it("two", function () {
-      expect(calls, "to equal", [
+      expect(calls).to.deep.equal([
         "parent before",
         "before",
         "before test one",
@@ -41,7 +47,7 @@ describe("serial", function () {
     });
 
     it("three", function () {
-      expect(calls, "to equal", [
+      expect(calls).to.deep.equal([
         "parent before",
         "before",
         "before test one",
@@ -73,7 +79,7 @@ describe("serial", function () {
     });
 
     after(function () {
-      expect(calls, "to equal", [
+      expect(calls).to.deep.equal([
         "parent before",
         "before",
         "before test one",
