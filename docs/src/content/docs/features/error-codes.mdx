@@ -25,6 +25,7 @@ The following table describes these error codes:
 | `ERR_MOCHA_INVALID_REPORTER`              | reporter specified in options not found                               |
 | `ERR_MOCHA_MULTIPLE_DONE`                 | `done()` was called multiple times in a test or hook                  |
 | `ERR_MOCHA_NO_FILES_MATCH_PATTERN`        | test file(s) could not be found                                       |
+| `ERR_MOCHA_TEST_ERROR_IN_SUITE_HOOK`      | `this.test.error()` was called in a "before all" or "after all" hook  |
 | `ERR_MOCHA_TIMEOUT`                       | a test or hook exceeded its allowed run time                          |
 | `ERR_MOCHA_UNPARSABLE_FILE`               | a configuration or test file could not be parsed                      |
 | `ERR_MOCHA_UNSUPPORTED`                   | requested behavior, option, or parameter is unsupported               |
