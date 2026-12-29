@@ -285,6 +285,20 @@ describe("hook error handling", function () {
         'fail the test from the "after each" hook should fail',
       );
     });
+
+    ["before", "after"].forEach(function (name) {
+      it(`should fail the "${name} all" hook and run the next suite`, async function () {
+        const result = await runMochaJSONAsync(
+          `hooks/${name}-this-test-error.fixture.js`,
+        );
+        expect(result, "to have failed with error", {
+          code: "ERR_MOCHA_TEST_ERROR_IN_SUITE_HOOK",
+        })
+          .and("to have failed test count", 1)
+          .and("to have failed test", `"${name} all" hook for "should pass"`)
+          .and("to have passed test", "should still run");
+      });
+    });
   });
 
   describe("--fail-hook-affected-tests", function () {

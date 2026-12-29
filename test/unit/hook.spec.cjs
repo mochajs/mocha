@@ -26,6 +26,28 @@ describe("Hook", function () {
       hook._error = expectedError;
       expect(hook.error(), "to be", expectedError);
     });
+
+    ["beforeAll", "afterAll"].forEach(function (name) {
+      it(`should throw when set in a "${name}" hook`, function () {
+        const suite = new Mocha.Suite("Some suite");
+        const suiteHook = suite[name](function () {});
+        const cause = new Error("Expected error");
+        expect(() => suiteHook.error(cause), "to throw", {
+          code: "ERR_MOCHA_TEST_ERROR_IN_SUITE_HOOK",
+          cause,
+        });
+      });
+    });
+
+    ["beforeEach", "afterEach"].forEach(function (name) {
+      it(`should set the hook._error in a "${name}" hook`, function () {
+        const suite = new Mocha.Suite("Some suite");
+        const testHook = suite[name](function () {});
+        const expectedError = new Error("Expected error");
+        testHook.error(expectedError);
+        expect(testHook.error(), "to be", expectedError);
+      });
+    });
   });
 
   describe("reset", function () {
