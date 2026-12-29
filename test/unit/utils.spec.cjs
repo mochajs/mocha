@@ -368,6 +368,56 @@ describe("lib/utils", function () {
       expect(stringify(travis), "to be", '{\n  "fn": [Circular]\n}');
     });
 
+    it("should handle circular objects with own Symbol.toStringTag", function () {
+      var obj = { x: 1, [Symbol.toStringTag]: "CustomTag" };
+      obj.self = obj;
+
+      expect(stringify(obj), "to be", '{\n  "self": [Circular]\n  "x": 1\n}');
+      expect(
+        stringify({ inner: obj }),
+        "to be",
+        '{\n  "inner": "[object CustomTag]"\n}',
+      );
+    });
+
+    it("should handle circular objects with prototype Symbol.toStringTag", function () {
+      class Tagged {
+        get [Symbol.toStringTag]() {
+          return "Tagged";
+        }
+      }
+      var obj = new Tagged();
+      obj.x = 1;
+      obj.self = obj;
+
+      expect(stringify(obj), "to be", '{\n  "self": [Circular]\n  "x": 1\n}');
+    });
+
+    it("should handle circular built-in tagged objects", function () {
+      var set = new Set();
+      set.self = set;
+      expect(stringify(set), "to be", '{\n  "self": [Circular]\n}');
+
+      var map = new Map();
+      map.self = map;
+      expect(stringify(map), "to be", '{\n  "self": [Circular]\n}');
+    });
+
+    it("should preserve non-circular objects with Symbol.toStringTag", function () {
+      var obj = { x: 1, [Symbol.toStringTag]: "CustomTag" };
+      expect(stringify(obj), "to be", '{"x":1}');
+    });
+
+    it("should rethrow non-circular TypeError from JSON.stringify", function () {
+      var obj = {
+        [Symbol.toStringTag]: "CustomTag",
+        toJSON: function () {
+          throw new TypeError("boom");
+        },
+      };
+      expect(() => stringify(obj), "to throw", "boom");
+    });
+
     it("should handle various non-undefined, non-null, non-object, non-array, non-date, and non-function values", function () {
       var regexp = /(?:)/;
       var regExpObj = { regexp };
