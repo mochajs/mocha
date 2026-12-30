@@ -7,6 +7,8 @@ Alias: `Spec`, `spec`
 
 This is the default reporter.
 The Spec reporter outputs a hierarchical view nested just as the test cases are.
+When a test passes on a retry, the reporter appends the number of retries to its line.
+For example, a test that passes on its third attempt ends with `(retry x2)`.
 
 ![spec reporter](./reporter-spec.png)
 ![spec reporter with failure](./reporter-spec-fail.png)
