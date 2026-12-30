@@ -1,6 +1,7 @@
 "use strict";
 
 var sinon = require("sinon");
+var Test = require("../../").Test;
 var events = require("../../").Runner.constants;
 var helpers = require("./helpers.cjs");
 var reporters = require("../../").reporters;
@@ -72,12 +73,38 @@ describe("Spec reporter", function () {
     });
 
     describe("on 'pass' event", function () {
+      for (const [retry, duration, suffix] of [
+        [0, 1, ""],
+        [1, 1, " (retry x1)"],
+        [2, 3, " (3ms) (retry x2)"],
+      ]) {
+        it(`should format a pass with currentRetry() = ${retry}`, async function () {
+          const test = new Test(expectedTitle, noop);
+          test.retries(5);
+          test.currentRetry(retry);
+          test.slow(2);
+          test.duration = duration;
+          const runner = createMockRunner(
+            "pass",
+            EVENT_TEST_PASS,
+            null,
+            null,
+            test,
+          );
+          const { stdout } = await runReporter({ epilogue: noop }, runner, {});
+          expect(stdout, "to equal", [
+            `  ${Base.symbols.ok} ${expectedTitle}${suffix}\n`,
+          ]);
+        });
+      }
+
       describe("when test speed is slow", function () {
         it("should return expected tick, title, and duration", async function () {
           var expectedDuration = 2;
           var test = {
             title: expectedTitle,
             duration: expectedDuration,
+            currentRetry: () => 0,
             slow: function () {
               return 1;
             },
@@ -116,6 +143,7 @@ describe("Spec reporter", function () {
           var test = {
             title: expectedTitle,
             duration: expectedDuration,
+            currentRetry: () => 0,
             slow: function () {
               return 2;
             },
