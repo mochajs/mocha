@@ -108,6 +108,7 @@ export interface MochaOptions {
 
   watch?: boolean;
   extension?: string[];
+  followSymlinks?: boolean;
   recursive?: boolean;
   sort?: boolean;
   file?: string[];
@@ -204,6 +205,8 @@ export interface FileCollectionOptions {
   ignore?: string[];
   /** List of additional files to include */
   file?: string[];
+  /** Follow directory symlinks in globs */
+  followSymlinks?: boolean;
   /** Find files recursively */
   recursive?: boolean;
   /** Sort test files */
