@@ -36,6 +36,7 @@ Options:
   --fail-hook-affected-tests         Report tests as failed when affected by hook failures (before/beforeEach)
   --pass-on-failing-test-suite       Pass test run if only error is test failures
   --fail-zero                        Fail test run if no test(s) encountered
+  --follow-symlinks, --followSymlinks Follow directory symlinks when expanding test globs
   --forbid-only                      Fail if exclusive test(s) encountered
   --forbid-pending                   Fail if pending test(s) encountered
   --full-trace                       Display full stack traces
@@ -445,6 +446,15 @@ In Windows always use forward-slashes `/` as path separator.
 :::
 
 Files specified using `--file` _are not affected_ by this option.
+
+### `--follow-symlinks`
+
+Follow symbolic links to directories when expanding `**` in a test glob.
+For example, if `test/shared` links to a directory containing `nested/example.js`, use `mocha --follow-symlinks "test/**/*.js"` to include that test.
+Quote the glob so Mocha expands it instead of your shell.
+
+This option is off by default and does not change how Mocha searches a directory passed without a glob.
+Avoid circular links, which can cause the same directory to be searched repeatedly.
 
 ### `--recursive`
 
