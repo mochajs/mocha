@@ -93,6 +93,31 @@ describe("Errors", function () {
     });
   });
 
+  describe("createInvalidExceptionError()", function () {
+    it("should keep a primitive value", function () {
+      expect(
+        errors.createInvalidExceptionError(message, "oops"),
+        "to satisfy",
+        {
+          message,
+          code: "ERR_MOCHA_INVALID_EXCEPTION",
+          valueType: "string",
+          value: "oops",
+        },
+      );
+    });
+
+    [1n, { n: 1n }].forEach(function (value) {
+      it(`should be serializable when given a ${typeof value}`, function () {
+        const err = errors.createInvalidExceptionError(message, value);
+        expect(JSON.parse(JSON.stringify(err)), "to equal", {
+          code: "ERR_MOCHA_INVALID_EXCEPTION",
+          valueType: typeof value,
+        });
+      });
+    });
+  });
+
   describe("isMochaError()", function () {
     describe("when provided an Error object having a known Mocha error code", function () {
       it("should return true", function () {

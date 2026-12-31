@@ -4,7 +4,8 @@ var Mocha = require("../../lib/mocha.cjs");
 var Runnable = Mocha.Runnable;
 var Suite = Mocha.Suite;
 var sinon = require("sinon");
-const { TIMEOUT } = require("../../lib/error-constants.js").constants;
+const { INVALID_EXCEPTION, TIMEOUT } =
+  require("../../lib/error-constants.js").constants;
 var STATE_FAILED = Runnable.constants.STATE_FAILED;
 
 describe("Runnable(title, fn)", function () {
@@ -443,6 +444,10 @@ describe("Runnable(title, fn)", function () {
               "to be",
               'done() invoked with non-Error: {"error":"Test error"}',
             );
+            expect(err, "to satisfy", {
+              code: INVALID_EXCEPTION,
+              valueType: "object",
+            });
             done();
           });
         });
@@ -480,6 +485,11 @@ describe("Runnable(title, fn)", function () {
               "to be",
               "done() invoked with non-Error: Test error",
             );
+            expect(err, "to satisfy", {
+              code: INVALID_EXCEPTION,
+              valueType: "string",
+              value: "Test error",
+            });
             done();
           });
         });
@@ -591,6 +601,7 @@ describe("Runnable(title, fn)", function () {
 
           runnable.run(function (err) {
             expect(err.message, "to be", expectedErr.message);
+            expect(err.code, "to be", INVALID_EXCEPTION);
             done();
           });
         });

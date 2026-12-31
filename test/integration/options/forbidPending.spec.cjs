@@ -93,6 +93,7 @@ describe("--forbid-pending", function () {
           return done(err);
         }
         expect(res, "to have failed with error", pendingErrorMessage);
+        expect(res.failures[0].err.code, "to be", "ERR_MOCHA_UNSUPPORTED");
         done();
       });
     });
