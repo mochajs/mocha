@@ -8,6 +8,7 @@ const { Suite, Runner, Test, Hook, Runnable } = Mocha;
 const { noop } = Mocha.utils;
 const { FATAL, MULTIPLE_DONE, UNSUPPORTED } =
   require("../../lib/error-constants.js").constants;
+const { createFatalError } = require("../../lib/errors.js");
 
 const {
   EVENT_HOOK_BEGIN,
@@ -1271,6 +1272,67 @@ describe("Runner", function () {
               });
             });
           });
+        });
+      });
+    });
+
+    describe("unhandled()", function () {
+      beforeEach(function () {
+        sinon.stub(runner, "uncaught");
+      });
+
+      describe("when reason is a Mocha error", function () {
+        it("should forward the error to uncaught()", function () {
+          var err = createFatalError("fatal", "boom");
+          runner.unhandled(err, Promise.resolve());
+          expect(runner.uncaught, "to have all calls satisfying", [err]).and(
+            "was called once",
+          );
+        });
+      });
+
+      describe("when reason is not a Mocha error", function () {
+        it("should not call uncaught()", function () {
+          var err = new Error("user error");
+          runner.unhandled(err, Promise.resolve());
+          expect(runner.uncaught, "was not called");
+        });
+
+        it("should not re-emit unhandledRejection on process", function () {
+          if (process.browser) this.skip();
+
+          var emitSpy = sinon.spy(process, "emit");
+          var err = new Error("user error");
+          runner.unhandled(err, Promise.resolve());
+          expect(emitSpy, "was not called");
+        });
+
+        it("should invoke user unhandledRejection listeners only once even with multiple runners", function () {
+          if (process.browser) this.skip();
+
+          var runners = [];
+          var userListener = sinon.spy();
+          var err = new Error("user error");
+          var promise = Promise.resolve();
+
+          try {
+            for (var i = 0; i < 3; i++) {
+              var extraRunner = new Runner(new Suite("suite " + i, "root"));
+              extraRunner.run();
+              runners.push(extraRunner);
+            }
+            process.on("unhandledRejection", userListener);
+            process.emit("unhandledRejection", err, promise);
+            expect(userListener, "to have all calls satisfying", [
+              err,
+              promise,
+            ]).and("was called once");
+          } finally {
+            process.removeListener("unhandledRejection", userListener);
+            runners.forEach(function (r) {
+              r.dispose();
+            });
+          }
         });
       });
     });
