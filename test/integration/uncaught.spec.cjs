@@ -218,4 +218,17 @@ describe("uncaught exceptions", function () {
       });
     });
   });
+
+  it("issue-4743: should not re-emit unhandledRejection events to user listeners", function (done) {
+    run("uncaught/unhandled-listener.fixture.cjs", args, function (err, res) {
+      if (err) {
+        return done(err);
+      }
+
+      expect(res, "to have passed")
+        .and("to have passed test count", 1)
+        .and("to have failed test count", 0);
+      done();
+    });
+  });
 });
